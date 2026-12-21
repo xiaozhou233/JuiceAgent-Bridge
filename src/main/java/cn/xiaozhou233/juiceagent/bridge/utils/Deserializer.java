@@ -1,4 +1,4 @@
-package cn.xiaozhou233.juiceagent.api.utils;
+package cn.xiaozhou233.juiceagent.bridge.utils;
 
 import lombok.Getter;
 

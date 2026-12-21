@@ -1,4 +1,4 @@
-package cn.xiaozhou233.juiceagent.api;
+package cn.xiaozhou233.juiceagent.bridge;
 
 @SuppressWarnings("unused")
 public class JuiceAgent {

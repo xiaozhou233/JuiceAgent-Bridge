@@ -1,7 +1,7 @@
-package cn.xiaozhou233.juiceagent.api;
+package cn.xiaozhou233.juiceagent.bridge;
 
-import cn.xiaozhou233.juiceagent.api.bootstrap.BootstrapBridge;
-import cn.xiaozhou233.juiceagent.api.bootstrap.LoaderBridge;
+import cn.xiaozhou233.juiceagent.bridge.bootstrap.BootstrapBridge;
+import cn.xiaozhou233.juiceagent.bridge.bootstrap.LoaderBridge;
 
 import java.io.File;
 

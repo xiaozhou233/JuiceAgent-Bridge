@@ -1,7 +1,7 @@
-package cn.xiaozhou233.juiceagent.api.modules;
+package cn.xiaozhou233.juiceagent.bridge.modules;
 
-import cn.xiaozhou233.juiceagent.api.JuiceAgent;
-import cn.xiaozhou233.juiceagent.api.utils.Deserializer;
+import cn.xiaozhou233.juiceagent.bridge.JuiceAgent;
+import cn.xiaozhou233.juiceagent.bridge.utils.Deserializer;
 
 import java.io.File;
 import java.lang.reflect.Method;

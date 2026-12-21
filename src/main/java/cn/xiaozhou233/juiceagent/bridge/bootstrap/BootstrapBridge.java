@@ -1,4 +1,4 @@
-package cn.xiaozhou233.juiceagent.api.bootstrap;
+package cn.xiaozhou233.juiceagent.bridge.bootstrap;
 
 import lombok.Getter;
 import lombok.Setter;

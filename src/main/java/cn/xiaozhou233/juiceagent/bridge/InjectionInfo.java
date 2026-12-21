@@ -1,8 +1,6 @@
-package cn.xiaozhou233.juiceagent.api;
+package cn.xiaozhou233.juiceagent.bridge;
 
 import lombok.Getter;
-
-import java.util.Arrays;
 
 @Getter
 public class InjectionInfo {
