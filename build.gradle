@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'cn.xiaozhou233.juiceagent'
-version = '1.5.0+build.1'
+version = '1.5.1'
 
 repositories {
     mavenCentral()
