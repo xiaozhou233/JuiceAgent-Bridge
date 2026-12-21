@@ -2,14 +2,14 @@ package cn.xiaozhou233.juiceagent.bridge.utils;
 
 import lombok.Getter;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Getter
 public class Deserializer {
 
     private final String data;
-    private final HashMap<String, String> map = new HashMap<String, String>();
+    private final LinkedHashMap<String, String> map = new LinkedHashMap<>();
 
     public Deserializer(String data) {
         this.data = data;
@@ -17,7 +17,7 @@ public class Deserializer {
     }
 
     private void parse(String input) {
-        if (input == null || input.length() == 0) {
+        if (input == null || input.isEmpty()) {
             return;
         }
 
@@ -52,7 +52,7 @@ public class Deserializer {
             }
 
             if (c == ';') {
-                if (key.length() != 0) {
+                if (!key.isEmpty()) {
                     map.put(key.toString(), value.toString());
                 }
 
@@ -69,12 +69,20 @@ public class Deserializer {
             }
         }
 
-        if (key.length() != 0) {
+        if (escaped) {
+            if (readingKey) {
+                key.append('\\');
+            } else {
+                value.append('\\');
+            }
+        }
+
+        if (!key.isEmpty()) {
             map.put(key.toString(), value.toString());
         }
     }
 
-    public HashMap<String, String> deserialize() {
+    public LinkedHashMap<String, String> deserialize() {
         return map;
     }
 

@@ -5,6 +5,8 @@ import cn.xiaozhou233.juiceagent.bridge.utils.Deserializer;
 
 import java.io.File;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.Locale;
 
 public class JarLoader {
 
@@ -16,9 +18,9 @@ public class JarLoader {
 
         Deserializer deserializer = new Deserializer(params);
 
-        String jarPath = deserializer.get("JarPath", null);
-        String entryClass = deserializer.get("EntryClass", null);
-        String entryMethod = deserializer.get("EntryMethod", null);
+        String jarPath = require(deserializer, "JarPath");
+        String entryClass = require(deserializer, "EntryClass");
+        String entryMethod = require(deserializer, "EntryMethod");
         String injectionDir = deserializer.get("InjectionDir", null);
         String loadMethod = normalizeLoadMethod(deserializer.get("LoadMethod", SYSTEM_LOAD_METHOD));
 
@@ -29,51 +31,7 @@ public class JarLoader {
         System.out.println("[JuiceAgent JarLoader] LoadMethod: " + loadMethod);
 
         if (injectionDir != null) {
-            File directory = new File(injectionDir);
-            File[] files = directory.listFiles();
-
-            if (directory.exists() && directory.isDirectory() && files != null) {
-                System.out.println("[JuiceAgent JarLoader] Scanning injection directory...");
-
-                int success = 0;
-                int failed = 0;
-
-                for (File file : files) {
-                    try {
-                        if (!file.isFile()) {
-                            continue;
-                        }
-
-                        String fileName = file.getName().toLowerCase();
-
-                        if (!fileName.endsWith(".jar")) {
-                            continue;
-                        }
-
-                        String filePath = file.getAbsolutePath();
-
-                        System.out.println("[JuiceAgent JarLoader] Found injection jar: " + filePath);
-
-                        if (addToClassLoaderSearch(filePath, loadMethod)) {
-                            success++;
-                            System.out.println("[JuiceAgent JarLoader] Loaded injection jar: " + filePath);
-                        } else {
-                            failed++;
-                            System.out.println("[JuiceAgent JarLoader] Failed to load injection jar: " + filePath);
-                        }
-
-                    } catch (Exception e) {
-                        failed++;
-                        System.out.println("[JuiceAgent JarLoader] Error loading injection jar: " + file.getAbsolutePath());
-                        e.printStackTrace();
-                    }
-                }
-
-                System.out.println("[JuiceAgent JarLoader] Injection finished. Success=" + success + ", Failed=" + failed);
-
-            } else {
-                System.out.println("[JuiceAgent JarLoader] Injection directory not found or empty: " + injectionDir);
-            }
+            loadInjectionDirectory(injectionDir, loadMethod);
         } else {
             System.out.println("[JuiceAgent JarLoader] InjectionDir is null, skip injection loading.");
         }
@@ -84,22 +42,65 @@ public class JarLoader {
         }
 
         System.out.println("[JuiceAgent JarLoader] Entry jar loaded successfully.");
+        invokeEntry(entryClass, entryMethod);
+    }
 
+    private static void loadInjectionDirectory(String injectionDir, String loadMethod) {
+        File directory = new File(injectionDir);
+        File[] files = directory.listFiles();
+
+        if (!directory.exists() || !directory.isDirectory() || files == null) {
+            System.out.println("[JuiceAgent JarLoader] Injection directory not found or empty: " + injectionDir);
+            return;
+        }
+
+        System.out.println("[JuiceAgent JarLoader] Scanning injection directory...");
+
+        int success = 0;
+        int failed = 0;
+
+        for (File file : files) {
+            try {
+                if (!file.isFile() || !file.getName().toLowerCase(Locale.ROOT).endsWith(".jar")) {
+                    continue;
+                }
+
+                String filePath = file.getAbsolutePath();
+                System.out.println("[JuiceAgent JarLoader] Found injection jar: " + filePath);
+
+                if (addToClassLoaderSearch(filePath, loadMethod)) {
+                    success++;
+                    System.out.println("[JuiceAgent JarLoader] Loaded injection jar: " + filePath);
+                } else {
+                    failed++;
+                    System.out.println("[JuiceAgent JarLoader] Failed to load injection jar: " + filePath);
+                }
+            } catch (Exception e) {
+                failed++;
+                System.out.println("[JuiceAgent JarLoader] Error loading injection jar: " + file.getAbsolutePath());
+                e.printStackTrace();
+            }
+        }
+
+        System.out.println("[JuiceAgent JarLoader] Injection finished. Success=" + success + ", Failed=" + failed);
+    }
+
+    private static void invokeEntry(String entryClass, String entryMethod) {
         try {
             System.out.println("[JuiceAgent JarLoader] Resolving class: " + entryClass);
-
             Class<?> targetClass = Class.forName(entryClass);
 
             System.out.println("[JuiceAgent JarLoader] Resolving method: " + entryMethod);
-
             Method targetMethod = targetClass.getMethod(entryMethod);
+            if (!Modifier.isStatic(targetMethod.getModifiers())) {
+                throw new IllegalArgumentException(
+                        "Entry method must be public static: " + entryClass + "." + entryMethod);
+            }
 
             System.out.println("[JuiceAgent JarLoader] Invoking method: " + entryClass + "." + entryMethod);
-
             targetMethod.invoke(null);
 
             System.out.println("[JuiceAgent JarLoader] Entry method invoked successfully.");
-
         } catch (Exception e) {
             System.out.println("[JuiceAgent JarLoader] Failed to invoke entry method.");
             throw new RuntimeException(
@@ -107,6 +108,14 @@ public class JarLoader {
                     e
             );
         }
+    }
+
+    private static String require(Deserializer deserializer, String key) {
+        String value = deserializer.get(key, null);
+        if (value == null || value.isEmpty()) {
+            throw new IllegalArgumentException("Missing or empty parameter: " + key);
+        }
+        return value;
     }
 
     /**
